@@ -1,0 +1,1032 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FisikaQuest: Penjelajah Besaran & Satuan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Space Grotesk & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Tone.js for Retro/Sci-Fi Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0f19;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 4px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 3px),
+                radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 4px);
+            background-size: 550px 550px, 350px 350px, 250px 250px;
+            background-position: 0 0, 40px 60px, 130px 270px;
+            animation: starMove 120s linear infinite;
+        }
+
+        @keyframes starMove {
+            0% { background-position: 0 0, 40px 60px, 130px 270px; }
+            100% { background-position: 550px 550px, 390px 410px, 380px 520px; }
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* Custom Sci-Fi Button & Card Styling */
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.7), 0 0 15px rgba(56, 189, 248, 0.1);
+        }
+
+        .btn-sci {
+            background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+            border: 1px solid #38bdf8;
+            box-shadow: 0 4px 15px rgba(2, 132, 199, 0.4);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-sci:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.6);
+            filter: brightness(1.1);
+        }
+        .btn-sci:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+            border: 1px solid #fbbf24;
+            box-shadow: 0 4px 15px rgba(217, 119, 6, 0.4);
+        }
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(251, 191, 36, 0.6);
+        }
+
+        /* Vernier Caliper Custom Styling */
+        .caliper-scale {
+            background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%);
+            color: #0f172a;
+            font-family: monospace;
+            user-select: none;
+        }
+        .vernier-slider {
+            background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+            border: 2px solid #475569;
+            box-shadow: 2px 4px 10px rgba(0,0,0,0.5);
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 10px rgba(56, 189, 248, 0.3); }
+            50% { box-shadow: 0 0 25px rgba(56, 189, 248, 0.7); }
+        }
+        .glow-border {
+            animation: pulseGlow 2.5s infinite;
+        }
+
+        /* Hide scrollbars cleanly */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-3 sm:p-6">
+
+    <!-- TOP NAVIGATION BAR (HUD) -->
+    <header id="hud-bar" class="hidden max-w-4xl w-full mx-auto glass-panel rounded-2xl p-3 sm:p-4 mb-4 flex flex-wrap items-center justify-between gap-2 z-10">
+        <div class="flex items-center gap-3">
+            <div id="hud-avatar" class="w-10 h-10 rounded-xl bg-sky-900/80 border border-sky-400 flex items-center justify-center text-xl">
+                🚀
+            </div>
+            <div>
+                <div class="text-xs text-sky-400 font-semibold uppercase tracking-wider">Kadet Fisika</div>
+                <div id="hud-name" class="font-bold text-white text-sm sm:text-base">Penjelajah</div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3 sm:gap-5">
+            <!-- Energy / Lives -->
+            <div class="flex items-center gap-1.5 bg-slate-900/80 px-3 py-1.5 rounded-xl border border-slate-700" title="Energi Pesawat">
+                <i class="fa-solid fa-bolt text-amber-400"></i>
+                <span id="hud-lives" class="font-bold text-amber-300 text-sm">3</span>
+            </div>
+            <!-- Score -->
+            <div class="flex items-center gap-1.5 bg-slate-900/80 px-3 py-1.5 rounded-xl border border-slate-700" title="Poin Sains">
+                <i class="fa-solid fa-star text-sky-400"></i>
+                <span id="hud-score" class="font-bold text-sky-300 text-sm">0</span>
+            </div>
+            <!-- Sound Toggle -->
+            <button onclick="toggleSound()" id="sound-btn" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 flex items-center justify-center text-slate-300 transition" title="Suara">
+                <i class="fa-solid fa-volume-high"></i>
+            </button>
+            <!-- Home Menu Button -->
+            <button onclick="navigateTo('hub')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 flex items-center justify-center text-slate-300 transition" title="Markas Utama">
+                <i class="fa-solid fa-house"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN GAME CONTAINER -->
+    <main class="max-w-4xl w-full mx-auto flex-grow flex flex-col justify-center">
+
+        <!-- ================= SCREEN 1: LOBBY & STORYLINE ================= -->
+        <section id="screen-lobby" class="glass-panel rounded-3xl p-6 sm:p-10 text-center space-y-6">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-500/10 border border-sky-400/30 text-sky-300 text-xs font-semibold tracking-wider uppercase">
+                <i class="fa-solid fa-atom fa-spin"></i> Fisika Kelas X • Kurikulum Merdeka
+            </div>
+
+            <div class="space-y-3">
+                <div class="text-5xl sm:text-6xl animate-float inline-block">🛸</div>
+                <h1 class="text-3xl sm:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-300 to-indigo-400">
+                    FisikaQuest
+                </h1>
+                <p class="text-lg sm:text-xl font-display text-slate-300">Penjelajah Besaran & Satuan</p>
+            </div>
+
+            <!-- Storyline Box -->
+            <div class="bg-slate-900/70 border border-slate-700/80 rounded-2xl p-4 sm:p-5 text-left max-w-2xl mx-auto space-y-2">
+                <div class="flex items-center gap-2 text-amber-400 font-semibold text-sm">
+                    <i class="fa-solid fa-satellite-dish"></i> TRANSMISI DARURAT DARI STASIUN ORBITAL:
+                </div>
+                <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                    "Selamat datang, Kadet! Sistem navigasi pesawat penjelajah <strong>Nusantara-X</strong> mengalami gangguan kalibrasi. Untuk memperbaiki reaktor dan melintasi gerbang galaksi, kamu harus menguasai <strong>Besaran Pokok, Besaran Turunan, Dimensi,</strong> dan melakukan <strong>Pengukuran Presisi</strong>!"
+                </p>
+            </div>
+
+            <!-- Player Setup -->
+            <div class="max-w-md mx-auto space-y-4">
+                <div class="text-left">
+                    <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Nama Kadet / Siswa</label>
+                    <input type="text" id="input-player-name" placeholder="Masukkan namamu di sini..." maxlength="20"
+                        class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-600 focus:border-sky-400 focus:outline-none text-white placeholder-slate-500">
+                </div>
+
+                <div class="text-left">
+                    <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Pilih Avatar Penjelajah</label>
+                    <div class="grid grid-cols-4 gap-3" id="avatar-selector">
+                        <button type="button" onclick="selectAvatar('🧑‍🚀', this)" class="avatar-opt active ring-2 ring-sky-400 bg-sky-900/50 p-3 rounded-xl text-2xl hover:bg-slate-800 transition">🧑‍🚀</button>
+                        <button type="button" onclick="selectAvatar('👩‍🔬', this)" class="avatar-opt bg-slate-900 border border-slate-700 p-3 rounded-xl text-2xl hover:bg-slate-800 transition">👩‍🔬</button>
+                        <button type="button" onclick="selectAvatar('🤖', this)" class="avatar-opt bg-slate-900 border border-slate-700 p-3 rounded-xl text-2xl hover:bg-slate-800 transition">🤖</button>
+                        <button type="button" onclick="selectAvatar('👽', this)" class="avatar-opt bg-slate-900 border border-slate-700 p-3 rounded-xl text-2xl hover:bg-slate-800 transition">👽</button>
+                    </div>
+                </div>
+
+                <button onclick="startGame()" class="w-full btn-sci text-white font-bold py-3.5 px-6 rounded-xl text-base sm:text-lg flex items-center justify-center gap-2 mt-2">
+                    <span>MULAI EKSPEDISI</span>
+                    <i class="fa-solid fa-rocket"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= SCREEN 2: MISSION HUB (MARKAS UTAMA) ================= -->
+        <section id="screen-hub" class="hidden space-y-5">
+            <div class="glass-panel rounded-3xl p-6 text-center space-y-2">
+                <h2 class="text-2xl sm:text-3xl font-bold text-white">Peta Misi Galaksi Sains</h2>
+                <p class="text-slate-400 text-sm sm:text-base">Pilih modul misi di bawah ini untuk mengumpulkan bintang dan memperbaiki pesawat!</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Fitur 2: Laboratorium Teori -->
+                <div onclick="navigateTo('lab')" class="glass-panel rounded-2xl p-5 cursor-pointer hover:border-cyan-400 transition group flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-2xl text-cyan-300 group-hover:scale-110 transition">
+                                📚
+                            </span>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-cyan-950 text-cyan-300 border border-cyan-800">Pusat Ilmu</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white group-hover:text-cyan-300 transition">1. Laboratorium Teori</h3>
+                        <p class="text-sm text-slate-400">Pelajari ringkasan Besaran Pokok, Besaran Turunan, Dimensi, dan cara membaca Jangka Sorong sebelum bertempur.</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-cyan-400 font-semibold">
+                        <span>Buka Database Materi</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <!-- Fitur 3: Misi Tantangan Konversi & Dimensi -->
+                <div onclick="startQuizMission()" class="glass-panel rounded-2xl p-5 cursor-pointer hover:border-indigo-400 transition group flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-2xl text-indigo-300 group-hover:scale-110 transition">
+                                🧩
+                            </span>
+                            <span id="badge-quiz-status" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-950 text-indigo-300 border border-indigo-800">Misi 1</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white group-hover:text-indigo-300 transition">2. Misi Dimensi & Satuan</h3>
+                        <p class="text-sm text-slate-400">Pecahkan 6 teka-teki analisis dimensi, satuan SI, dan konversi besaran untuk menyalakan mesin utama.</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-indigo-400 font-semibold">
+                        <span>Mulai Tantangan Kuis</span>
+                        <i class="fa-solid fa-play"></i>
+                    </div>
+                </div>
+
+                <!-- Fitur 4: Simulasi Alat Ukur (Mini-Game) -->
+                <div onclick="startCaliperGame()" class="glass-panel rounded-2xl p-5 cursor-pointer hover:border-emerald-400 transition group flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-2xl text-emerald-300 group-hover:scale-110 transition">
+                                📏
+                            </span>
+                            <span id="badge-sim-status" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-800">Misi 2 • Mini-Game</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white group-hover:text-emerald-300 transition">3. Simulasi Jangka Sorong</h3>
+                        <p class="text-sm text-slate-400">Kalibrasi komponen pesawat secara virtual! Baca skala utama dan skala nonius dengan tingkat ketelitian 0,01 cm.</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-emerald-400 font-semibold">
+                        <span>Jalankan Simulator</span>
+                        <i class="fa-solid fa-wrench"></i>
+                    </div>
+                </div>
+
+                <!-- Fitur 5: Papan Prestasi & Rekap Skor -->
+                <div onclick="navigateTo('report')" class="glass-panel rounded-2xl p-5 cursor-pointer hover:border-amber-400 transition group flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-2xl text-amber-300 group-hover:scale-110 transition">
+                                🏆
+                            </span>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-950 text-amber-300 border border-amber-800">Evaluasi</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white group-hover:text-amber-300 transition">4. Papan Prestasi & Sertifikat</h3>
+                        <p class="text-sm text-slate-400">Lihat lencana pencapaianmu, total skor akhir, dan cetak laporan kelulusan misi penjelajahan.</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-amber-400 font-semibold">
+                        <span>Lihat Rapor & Lencana</span>
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SCREEN 3: LABORATORIUM TEORI ================= -->
+        <section id="screen-lab" class="hidden glass-panel rounded-3xl p-5 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 pb-4">
+                <div>
+                    <span class="text-xs text-cyan-400 font-bold uppercase tracking-wider">Pusat Ilmu Fisika</span>
+                    <h2 class="text-2xl font-bold text-white">Laboratorium Teori Besaran & Satuan</h2>
+                </div>
+                <button onclick="navigateTo('hub')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold text-slate-200 border border-slate-600">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Kembali
+                </button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex gap-2 overflow-x-auto pb-1">
+                <button onclick="switchLabTab('pokok')" id="tab-pokok" class="lab-tab px-4 py-2 rounded-xl text-sm font-semibold bg-cyan-600 text-white whitespace-nowrap">Besaran Pokok</button>
+                <button onclick="switchLabTab('turunan')" id="tab-turunan" class="lab-tab px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap">Besaran Turunan & Dimensi</button>
+                <button onclick="switchLabTab('ukur')" id="tab-ukur" class="lab-tab px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap">Cara Baca Jangka Sorong</button>
+            </div>
+
+            <!-- Tab Content 1: Besaran Pokok -->
+            <div id="lab-content-pokok" class="space-y-4">
+                <p class="text-sm text-slate-300"><strong>Besaran Pokok</strong> adalah besaran yang satuannya telah ditetapkan terlebih dahulu dan tidak diturunkan dari besaran lain. Terdapat 7 Besaran Pokok dalam Sistem Internasional (SI):</p>
+                <div class="overflow-x-auto rounded-xl border border-slate-700">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-800/90 text-cyan-300 uppercase text-xs">
+                            <tr>
+                                <th class="p-3">Besaran Pokok</th>
+                                <th class="p-3">Satuan SI</th>
+                                <th class="p-3">Singkatan</th>
+                                <th class="p-3">Dimensi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800 bg-slate-900/50">
+                            <tr><td class="p-3 font-medium">Panjang</td><td class="p-3">meter</td><td class="p-3">m</td><td class="p-3 font-mono text-amber-400">[L]</td></tr>
+                            <tr><td class="p-3 font-medium">Massa</td><td class="p-3">kilogram</td><td class="p-3">kg</td><td class="p-3 font-mono text-amber-400">[M]</td></tr>
+                            <tr><td class="p-3 font-medium">Waktu</td><td class="p-3">sekon</td><td class="p-3">s</td><td class="p-3 font-mono text-amber-400">[T]</td></tr>
+                            <tr><td class="p-3 font-medium">Suhu</td><td class="p-3">kelvin</td><td class="p-3">K</td><td class="p-3 font-mono text-amber-400">[θ]</td></tr>
+                            <tr><td class="p-3 font-medium">Kuat Arus Listrik</td><td class="p-3">ampere</td><td class="p-3">A</td><td class="p-3 font-mono text-amber-400">[I]</td></tr>
+                            <tr><td class="p-3 font-medium">Intensitas Cahaya</td><td class="p-3">kandela</td><td class="p-3">cd</td><td class="p-3 font-mono text-amber-400">[J]</td></tr>
+                            <tr><td class="p-3 font-medium">Jumlah Zat</td><td class="p-3">mol</td><td class="p-3">mol</td><td class="p-3 font-mono text-amber-400">[N]</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab Content 2: Besaran Turunan -->
+            <div id="lab-content-turunan" class="hidden space-y-4">
+                <p class="text-sm text-slate-300"><strong>Besaran Turunan</strong> adalah besaran yang diturunkan dari satu atau lebih besaran pokok. Dimensi menunjukkan cara besaran tersebut tersusun dari besaran pokok.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-700">
+                        <div class="text-cyan-400 font-bold">Kecepatan (v)</div>
+                        <div class="text-xs text-slate-400 mt-1">Rumus: Perpindahan / Waktu (m/s)</div>
+                        <div class="text-sm font-mono text-amber-400 mt-2">Dimensi: [L][T]⁻¹</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-700">
+                        <div class="text-cyan-400 font-bold">Percepatan (a)</div>
+                        <div class="text-xs text-slate-400 mt-1">Rumus: Kecepatan / Waktu (m/s²)</div>
+                        <div class="text-sm font-mono text-amber-400 mt-2">Dimensi: [L][T]⁻²</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-700">
+                        <div class="text-cyan-400 font-bold">Gaya (F)</div>
+                        <div class="text-xs text-slate-400 mt-1">Rumus: Massa × Percepatan (kg·m/s² = Newton)</div>
+                        <div class="text-sm font-mono text-amber-400 mt-2">Dimensi: [M][L][T]⁻²</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-700">
+                        <div class="text-cyan-400 font-bold">Usaha / Energi (W)</div>
+                        <div class="text-xs text-slate-400 mt-1">Rumus: Gaya × Perpindahan (Joule)</div>
+                        <div class="text-sm font-mono text-amber-400 mt-2">Dimensi: [M][L]²[T]⁻²</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Content 3: Alat Ukur -->
+            <div id="lab-content-ukur" class="hidden space-y-4">
+                <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-700 space-y-3 text-sm text-slate-300">
+                    <h4 class="font-bold text-emerald-400 text-base">Rumus Membaca Jangka Sorong (Ketelitian 0,01 cm):</h4>
+                    <ol class="list-decimal list-inside space-y-2">
+                        <li><strong>Skala Utama (SU):</strong> Lihat angka pada skala atas yang berada tepat di sebelah kiri garis angka <strong>0</strong> pada skala nonius (bawah). Satuan dalam <strong>cm</strong>.</li>
+                        <li><strong>Skala Nonius (SN):</strong> Cari satu garis pada skala bawah yang <strong>berimpit lurus</strong> dengan garis pada skala atas. Kalikan angka tersebut dengan <strong>0,01 cm</strong>.</li>
+                        <li><strong>Hasil Pengukuran:</strong> Jumlahkan keduanya:<br>
+                            <code class="inline-block mt-1 px-3 py-1.5 rounded-lg bg-slate-950 text-amber-300 font-mono">Hasil = Skala Utama + (Skala Nonius × 0,01 cm)</code>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SCREEN 4: MISI DIMENSI & SATUAN (QUIZ) ================= -->
+        <section id="screen-quiz" class="hidden glass-panel rounded-3xl p-5 sm:p-8 space-y-6">
+            <!-- Header & Progress -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between text-xs font-semibold text-slate-400">
+                    <span id="quiz-progress-text">SOAL 1 DARI 6</span>
+                    <span class="text-indigo-400">MISI KALIBRASI DIMENSI</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-indigo-500 transition-all duration-300" style="width: 16%"></div>
+                </div>
+            </div>
+
+            <!-- Question Box -->
+            <div class="bg-slate-900/80 border border-slate-700 rounded-2xl p-5 space-y-3">
+                <span id="quiz-category" class="inline-block px-3 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 text-xs font-semibold">Besaran Pokok</span>
+                <h3 id="quiz-question" class="text-lg sm:text-xl font-bold text-white leading-relaxed">
+                    Memuat pertanyaan...
+                </h3>
+            </div>
+
+            <!-- Options Grid -->
+            <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Buttons injected via JS -->
+            </div>
+
+            <!-- Feedback Panel -->
+            <div id="quiz-feedback" class="hidden rounded-2xl p-4 border text-sm space-y-2">
+                <div id="quiz-feedback-title" class="font-bold text-base"></div>
+                <p id="quiz-feedback-desc" class="text-slate-200"></p>
+                <div class="pt-2 flex justify-end">
+                    <button onclick="nextQuizQuestion()" class="btn-sci text-white font-semibold px-5 py-2 rounded-xl text-sm">
+                        Lanjut <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SCREEN 5: SIMULASI JANGKA SORONG ================= -->
+        <section id="screen-caliper" class="hidden glass-panel rounded-3xl p-5 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-4">
+                <div>
+                    <span class="text-xs text-emerald-400 font-bold uppercase tracking-wider">Mini-Game Pengukuran Presisi</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white">Kalibrasi Komponen Reaktor</h2>
+                </div>
+                <div class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-emerald-300">
+                    Tantangan <span id="caliper-round">1</span> / 3
+                </div>
+            </div>
+
+            <p class="text-sm text-slate-300">
+                Amati posisi skala <strong>Jangka Sorong</strong> di bawah ini (ketelitian <strong>0,01 cm</strong>). Geser kaca pembesar jika perlu, lalu masukkan hasil pengukuran yang tepat!
+            </p>
+
+            <!-- Interactive Vernier Caliper Visual Canvas -->
+            <div class="bg-slate-950 p-4 sm:p-6 rounded-2xl border border-slate-700 overflow-x-auto">
+                <div class="min-w-[520px] space-y-1">
+                    <div class="flex justify-between text-xs text-slate-400 font-mono mb-1">
+                        <span>SKALA UTAMA (cm)</span>
+                        <span class="text-amber-400">★ Cari garis bawah yang paling lurus dengan garis atas</span>
+                    </div>
+                    
+                    <!-- SVG Vernier Caliper Rendering -->
+                    <svg id="caliper-svg" viewBox="0 0 600 150" class="w-full h-auto rounded-xl bg-slate-900 border border-slate-700">
+                        <!-- Rendered dynamically via JS -->
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Input Answer Area -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-slate-900/80 p-4 rounded-2xl border border-slate-700">
+                <div class="flex-grow">
+                    <label class="block text-xs text-slate-400 mb-1">Hasil Pengukuran (gunakan titik atau koma, contoh: 2.34)</label>
+                    <div class="flex items-center gap-2">
+                        <input type="number" step="0.01" id="caliper-input" placeholder="0.00"
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-600 focus:border-emerald-400 focus:outline-none text-white font-mono text-lg">
+                        <span class="font-bold text-slate-300 px-2">cm</span>
+                    </div>
+                </div>
+                <button onclick="checkCaliperAnswer()" id="caliper-submit-btn" class="btn-sci px-6 py-3 rounded-xl font-bold text-white sm:mt-5">
+                    Verifikasi Ukur
+                </button>
+            </div>
+
+            <!-- Caliper Feedback -->
+            <div id="caliper-feedback" class="hidden rounded-2xl p-4 border text-sm space-y-2">
+                <div id="caliper-feedback-title" class="font-bold text-base"></div>
+                <p id="caliper-feedback-desc" class="text-slate-200"></p>
+                <div class="pt-2 flex justify-end">
+                    <button onclick="nextCaliperRound()" class="btn-sci text-white font-semibold px-5 py-2 rounded-xl text-sm">
+                        Komponen Berikutnya <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SCREEN 6: PAPAN PRESTASI & SERTIFIKAT ================= -->
+        <section id="screen-report" class="hidden glass-panel rounded-3xl p-6 sm:p-8 text-center space-y-6">
+            <div class="space-y-2">
+                <div class="text-5xl">🏅</div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white">Laporan Pencapaian Kadet</h2>
+                <p class="text-slate-400 text-sm">Rekapitulasi hasil belajar dan penguasaan materi Besaran & Satuan</p>
+            </div>
+
+            <!-- Certificate Card -->
+            <div id="certificate-card" class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 border-2 border-amber-400/60 rounded-2xl p-6 max-w-xl mx-auto text-left space-y-4 shadow-2xl relative overflow-hidden">
+                <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+                    <div>
+                        <div class="text-xs text-amber-400 font-bold uppercase tracking-widest">Sertifikat Penjelajah Sains</div>
+                        <div class="text-lg font-bold text-white font-display">FisikaQuest • Kelas X</div>
+                    </div>
+                    <div id="cert-avatar" class="text-3xl">🧑‍🚀</div>
+                </div>
+
+                <div class="space-y-1">
+                    <div class="text-xs text-slate-400">Diberikan kepada:</div>
+                    <div id="cert-name" class="text-2xl font-bold text-sky-300">Kadet Fisika</div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 pt-2">
+                    <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-700/80 text-center">
+                        <div class="text-xs text-slate-400">Total Skor</div>
+                        <div id="cert-score" class="text-xl font-bold text-amber-400">0</div>
+                    </div>
+                    <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-700/80 text-center">
+                        <div class="text-xs text-slate-400">Misi Dimensi</div>
+                        <div id="cert-quiz" class="text-xl font-bold text-indigo-400">0/6</div>
+                    </div>
+                    <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-700/80 text-center">
+                        <div class="text-xs text-slate-400">Kalibrasi Ukur</div>
+                        <div id="cert-caliper" class="text-xl font-bold text-emerald-400">0/3</div>
+                    </div>
+                </div>
+
+                <!-- Badges Earned -->
+                <div class="space-y-2 pt-2">
+                    <div class="text-xs font-semibold text-slate-400 uppercase">Lencana Prestasi (Badges):</div>
+                    <div id="badges-container" class="flex flex-wrap gap-2">
+                        <!-- Badges injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+                <button onclick="copyResultSummary()" class="btn-gold text-white font-bold px-5 py-3 rounded-xl text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-copy"></i> Salin Hasil ke Clipboard
+                </button>
+                <button onclick="resetGame()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-rotate-right"></i> Main Ulang
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- CUSTOM NOTIFICATION TOAST (NO ALERT() USED) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 border border-sky-400 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm font-medium">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-sky-400"></i>
+            <span id="toast-message">Pesan notifikasi</span>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="max-w-4xl w-full mx-auto text-center text-xs text-slate-500 mt-6 pb-2">
+        Karya Digital Guru • Game Edukasi Fisika Kelas X (Besaran & Satuan)
+    </footer>
+
+    <!-- JAVASCRIPT GAME LOGIC -->
+    <script>
+        // ==================== 1. GAME STATE ====================
+        const gameState = {
+            playerName: "Kadet Fisika",
+            avatar: "🧑‍🚀",
+            score: 0,
+            lives: 3,
+            soundEnabled: true,
+            quizCompleted: false,
+            quizCorrectCount: 0,
+            currentQuizIdx: 0,
+            caliperCompleted: false,
+            caliperCorrectCount: 0,
+            caliperRound: 1,
+            currentCaliperTarget: 0
+        };
+
+        // Bank Soal Misi Dimensi & Satuan (Kelas X)
+        const quizQuestions = [
+            {
+                category: "Besaran Pokok",
+                question: "Manakah di bawah ini yang seluruhnya merupakan kelompok Besaran Pokok dalam Sistem Internasional (SI)?",
+                options: [
+                    "Massa, Waktu, Kuat Arus Listrik",
+                    "Panjang, Kecepatan, Suhu",
+                    "Massa, Gaya, Intensitas Cahaya",
+                    "Waktu, Usaha, Jumlah Zat"
+                ],
+                correct: 0,
+                explanation: "Massa (kg), Waktu (s), dan Kuat Arus Listrik (A) termasuk dalam 7 Besaran Pokok SI. Kecepatan, Gaya, dan Usaha adalah Besaran Turunan."
+            },
+            {
+                category: "Analisis Dimensi",
+                question: "Percepatan didefinisikan sebagai perubahan kecepatan tiap satuan waktu (a = v / t). Dimensi dari percepatan adalah...",
+                options: [
+                    "[L][T]⁻¹",
+                    "[L][T]⁻²",
+                    "[M][L][T]⁻²",
+                    "[L]²[T]⁻²"
+                ],
+                correct: 1,
+                explanation: "Satuan percepatan adalah m/s². Meter adalah dimensi panjang [L] dan sekon kuadrat di penyebut menjadi [T]⁻², sehingga dimensinya [L][T]⁻²."
+            },
+            {
+                category: "Analisis Dimensi",
+                question: "Besaran fisika yang memiliki rumus dimensi [M][L][T]⁻² adalah...",
+                options: [
+                    "Tekanan",
+                    "Energi Kinetik",
+                    "Gaya",
+                    "Momentum"
+                ],
+                correct: 2,
+                explanation: "Gaya (F = m × a) memiliki satuan kg·m/s². Jika dikonversi ke dimensi menjadi [M][L][T]⁻²."
+            },
+            {
+                category: "Konversi Satuan",
+                question: "Sebuah pesawat bergerak dengan kelajuan 72 km/jam. Jika dikonversi ke dalam satuan SI (m/s), kelajuannya adalah...",
+                options: [
+                    "10 m/s",
+                    "20 m/s",
+                    "25 m/s",
+                    "36 m/s"
+                ],
+                correct: 1,
+                explanation: "72 km/jam = 72.000 meter / 3.600 sekon = 20 m/s."
+            },
+            {
+                category: "Angka Penting",
+                question: "Hasil pengukuran panjang komponen logam tercatat sebesar 0,04050 meter. Banyaknya angka penting pada hasil pengukuran tersebut adalah...",
+                options: [
+                    "2 angka penting",
+                    "3 angka penting",
+                    "4 angka penting",
+                    "5 angka penting"
+                ],
+                correct: 2,
+                explanation: "Angka nol di sebelah kiri angka bukan nol pertama (0,0) bukan angka penting. Angka 4, 0 (di tengah), 5, dan 0 (di akhir desimal) adalah angka penting (total 4 AP)."
+            },
+            {
+                category: "Kesetaraan Dimensi",
+                question: "Pasangan besaran berikut ini yang memiliki rumus dimensi yang sama adalah...",
+                options: [
+                    "Gaya dan Tekanan",
+                    "Usaha dan Energi Kinetik",
+                    "Kecepatan dan Percepatan",
+                    "Massa dan Berat"
+                ],
+                correct: 1,
+                explanation: "Usaha dan Energi Kinetik sama-sama bersatuan Joule (kg·m²/s²) sehingga keduanya memiliki dimensi identik yaitu [M][L]²[T]⁻²."
+            }
+        ];
+
+        // ==================== 2. AUDIO ENGINE (TONE.JS) ====================
+        let synth = null;
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        function playSound(type) {
+            if (!gameState.soundEnabled) return;
+            try {
+                initAudio();
+                if (Tone.context.state !== 'running') Tone.start();
+                if (type === 'click') synth.triggerAttackRelease("C5", "32n");
+                if (type === 'correct') synth.triggerAttackRelease(["C5", "E5", "G5"], "16n");
+                if (type === 'wrong') synth.triggerAttackRelease(["F3", "E3"], "8n");
+                if (type === 'win') synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "8n");
+            } catch (e) { /* Ignore audio block before user gesture */ }
+        }
+
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            const btn = document.getElementById('sound-btn');
+            btn.innerHTML = gameState.soundEnabled 
+                ? '<i class="fa-solid fa-volume-high text-sky-400"></i>' 
+                : '<i class="fa-solid fa-volume-xmark text-slate-500"></i>';
+            showToast(gameState.soundEnabled ? "Efek suara diaktifkan" : "Efek suara dimatikan");
+        }
+
+        // ==================== 3. UI & NAVIGATION ====================
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast-box');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+            
+            toastMsg.textContent = msg;
+            toastIcon.className = isError 
+                ? "fa-solid fa-triangle-exclamation text-amber-400" 
+                : "fa-solid fa-circle-check text-emerald-400";
+                
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2800);
+        }
+
+        function selectAvatar(emoji, el) {
+            playSound('click');
+            gameState.avatar = emoji;
+            document.querySelectorAll('.avatar-opt').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-sky-400', 'bg-sky-900/50');
+                btn.classList.add('bg-slate-900', 'border', 'border-slate-700');
+            });
+            el.classList.remove('bg-slate-900', 'border', 'border-slate-700');
+            el.classList.add('ring-2', 'ring-sky-400', 'bg-sky-900/50');
+        }
+
+        function updateHUD() {
+            document.getElementById('hud-name').textContent = gameState.playerName;
+            document.getElementById('hud-avatar').textContent = gameState.avatar;
+            document.getElementById('hud-score').textContent = gameState.score;
+            document.getElementById('hud-lives').textContent = gameState.lives;
+        }
+
+        function navigateTo(screenId) {
+            playSound('click');
+            const screens = ['lobby', 'hub', 'lab', 'quiz', 'caliper', 'report'];
+            screens.forEach(s => {
+                document.getElementById(`screen-${s}`).classList.add('hidden');
+            });
+            document.getElementById(`screen-${screenId}`).classList.remove('hidden');
+
+            if (screenId === 'lobby') {
+                document.getElementById('hud-bar').classList.add('hidden');
+            } else {
+                document.getElementById('hud-bar').classList.remove('hidden');
+                updateHUD();
+            }
+
+            if (screenId === 'report') renderReport();
+        }
+
+        function startGame() {
+            const nameInput = document.getElementById('input-player-name').value.trim();
+            if (!nameInput) {
+                showToast("Masukkan nama panggilanmu terlebih dahulu!", true);
+                document.getElementById('input-player-name').focus();
+                return;
+            }
+            gameState.playerName = nameInput;
+            playSound('win');
+            navigateTo('hub');
+            showToast(`Selamat bertugas, Kadet ${gameState.playerName}!`);
+        }
+
+        // ==================== 4. LABORATORIUM TEORI ====================
+        function switchLabTab(tabName) {
+            playSound('click');
+            ['pokok', 'turunan', 'ukur'].forEach(t => {
+                document.getElementById(`lab-content-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                btn.classList.remove('bg-cyan-600', 'text-white');
+                btn.classList.add('bg-slate-800', 'text-slate-300');
+            });
+            document.getElementById(`lab-content-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.remove('bg-slate-800', 'text-slate-300');
+            activeBtn.classList.add('bg-cyan-600', 'text-white');
+        }
+
+        // ==================== 5. MISI KUIS DIMENSI & SATUAN ====================
+        function startQuizMission() {
+            if (gameState.quizCompleted) {
+                showToast("Kamu sudah menyelesaikan Misi Dimensi! Cek rapor atau main ulang.");
+                navigateTo('report');
+                return;
+            }
+            gameState.currentQuizIdx = 0;
+            gameState.quizCorrectCount = 0;
+            navigateTo('quiz');
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const q = quizQuestions[gameState.currentQuizIdx];
+            const total = quizQuestions.length;
+            
+            document.getElementById('quiz-progress-text').textContent = `SOAL ${gameState.currentQuizIdx + 1} DARI ${total}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((gameState.currentQuizIdx + 1) / total) * 100}%`;
+            document.getElementById('quiz-category').textContent = q.category;
+            document.getElementById('quiz-question').textContent = q.question;
+            
+            const feedbackEl = document.getElementById('quiz-feedback');
+            feedbackEl.classList.add('hidden');
+
+            const optionsEl = document.getElementById('quiz-options');
+            optionsEl.innerHTML = '';
+
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "quiz-opt-btn text-left p-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 hover:border-sky-400 transition flex items-start gap-3";
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-lg bg-slate-800 border border-slate-600 flex items-center justify-center text-xs font-bold text-sky-400 shrink-0 mt-0.5">${letters[index]}</span>
+                    <span class="text-sm sm:text-base text-slate-200">${opt}</span>
+                `;
+                btn.onclick = () => handleQuizAnswer(index, btn);
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        function handleQuizAnswer(selectedIndex, btnEl) {
+            const q = quizQuestions[gameState.currentQuizIdx];
+            const allBtns = document.querySelectorAll('.quiz-opt-btn');
+            allBtns.forEach(b => b.disabled = true);
+
+            const feedbackEl = document.getElementById('quiz-feedback');
+            const fbTitle = document.getElementById('quiz-feedback-title');
+            const fbDesc = document.getElementById('quiz-feedback-desc');
+
+            feedbackEl.classList.remove('hidden', 'bg-emerald-950/80', 'border-emerald-500', 'bg-rose-950/80', 'border-rose-500');
+
+            if (selectedIndex === q.correct) {
+                playSound('correct');
+                btnEl.classList.add('border-emerald-400', 'bg-emerald-950/60');
+                feedbackEl.classList.add('bg-emerald-950/80', 'border-emerald-500');
+                fbTitle.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> Kalibrasi Tepat! (+100 Poin)`;
+                fbTitle.className = "font-bold text-base text-emerald-300";
+                gameState.score += 100;
+                gameState.quizCorrectCount++;
+            } else {
+                playSound('wrong');
+                btnEl.classList.add('border-rose-400', 'bg-rose-950/60');
+                allBtns[q.correct].classList.add('border-emerald-400', 'bg-emerald-950/40');
+                feedbackEl.classList.add('bg-rose-950/80', 'border-rose-500');
+                fbTitle.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-400 mr-1"></i> Kalibrasi Meleset!`;
+                fbTitle.className = "font-bold text-base text-rose-300";
+                if (gameState.lives > 1) gameState.lives--;
+            }
+
+            fbDesc.textContent = q.explanation;
+            updateHUD();
+        }
+
+        function nextQuizQuestion() {
+            gameState.currentQuizIdx++;
+            if (gameState.currentQuizIdx < quizQuestions.length) {
+                renderQuizQuestion();
+            } else {
+                gameState.quizCompleted = true;
+                document.getElementById('badge-quiz-status').textContent = "Selesai ✓";
+                document.getElementById('badge-quiz-status').className = "text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-700";
+                playSound('win');
+                showToast("Misi Dimensi & Satuan Selesai!");
+                navigateTo('hub');
+            }
+        }
+
+        // ==================== 6. SIMULASI JANGKA SORONG ====================
+        function startCaliperGame() {
+            if (gameState.caliperCompleted) {
+                showToast("Simulasi Jangka Sorong sudah diselesaikan!");
+                navigateTo('report');
+                return;
+            }
+            gameState.caliperRound = 1;
+            gameState.caliperCorrectCount = 0;
+            navigateTo('caliper');
+            generateCaliperChallenge();
+        }
+
+        function generateCaliperChallenge() {
+            document.getElementById('caliper-round').textContent = gameState.caliperRound;
+            document.getElementById('caliper-input').value = '';
+            document.getElementById('caliper-input').disabled = false;
+            document.getElementById('caliper-submit-btn').disabled = false;
+            document.getElementById('caliper-feedback').classList.add('hidden');
+
+            // Generate random realistic measurement between 1.12 cm and 4.89 cm
+            const mainCm = Math.floor(Math.random() * 4) + 1; // 1 to 4
+            const mainMm = Math.floor(Math.random() * 9);     // 0 to 8
+            const vernier = Math.floor(Math.random() * 9) + 1;// 1 to 9
+
+            const targetValue = Number((mainCm + (mainMm * 0.1) + (vernier * 0.01)).toFixed(2));
+            gameState.currentCaliperTarget = targetValue;
+
+            drawVernierCaliperSVG(mainCm, mainMm, vernier);
+        }
+
+        function drawVernierCaliperSVG(mainCm, mainMm, vernier) {
+            const svg = document.getElementById('caliper-svg');
+            let html = '';
+
+            // Background metallic bar for Main Scale
+            html += `<rect x="10" y="15" width="580" height="55" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>`;
+            
+            // Determine visible range around mainCm (e.g., start from mainCm - 1)
+            const startCm = Math.max(0, mainCm - 1);
+            const pxPerMm = 18;
+            const originX = 40;
+
+            // Draw Main Scale ticks (0 to 30 mm span)
+            for (let mm = 0; mm <= 28; mm++) {
+                const currentValMm = (startCm * 10) + mm;
+                const x = originX + (mm * pxPerMm);
+                const isCm = currentValMm % 10 === 0;
+                const isHalfCm = currentValMm % 5 === 0 && !isCm;
+                const tickH = isCm ? 26 : (isHalfCm ? 18 : 12);
+
+                html += `<line x1="${x}" y1="70" x2="${x}" y2="${70 - tickH}" stroke="#0f172a" stroke-width="${isCm ? 2 : 1.2}"/>`;
+                if (isCm) {
+                    html += `<text x="${x}" y="36" fill="#0f172a" font-size="14" font-weight="bold" font-family="monospace" text-anchor="middle">${currentValMm / 10}</text>`;
+                }
+            }
+
+            // Calculate Vernier Zero X position
+            // Offset in mm from startCm
+            const offsetMm = ((mainCm - startCm) * 10) + mainMm + (vernier * 0.1);
+            const vernierZeroX = originX + (offsetMm * pxPerMm);
+
+            // Draw Vernier Slider Plate
+            const sliderWidth = (9 * pxPerMm) + 50;
+            html += `<rect x="${vernierZeroX - 20}" y="71" width="${sliderWidth}" height="62" rx="4" fill="#e2e8f0" stroke="#0284c7" stroke-width="2.5"/>`;
+
+            // Draw 10 Vernier Ticks (each vernier division = 0.9 mm = 0.9 * pxPerMm)
+            for (let v = 0; v <= 10; v++) {
+                const vx = vernierZeroX + (v * 0.9 * pxPerMm);
+                const isMajor = (v === 0 || v === 5 || v === 10);
+                const isAligned = (v === vernier);
+                const tickH = isMajor ? 24 : 15;
+                const strokeColor = isAligned ? "#dc2626" : "#0f172a";
+
+                html += `<line x1="${vx}" y1="71" x2="${vx}" y2="${71 + tickH}" stroke="${strokeColor}" stroke-width="${isAligned ? 2.5 : 1.3}"/>`;
+                if (isMajor) {
+                    html += `<text x="${vx}" y="114" fill="#0f172a" font-size="13" font-weight="bold" font-family="monospace" text-anchor="middle">${v === 10 ? '10' : v}</text>`;
+                }
+                if (isAligned) {
+                    // Subtle indicator dot below aligned vernier tick
+                    html += `<circle cx="${vx}" cy="124" r="3.5" fill="#dc2626"/>`;
+                }
+            }
+
+            svg.innerHTML = html;
+        }
+
+        function checkCaliperAnswer() {
+            const rawVal = document.getElementById('caliper-input').value;
+            const userVal = parseFloat(rawVal);
+
+            if (isNaN(userVal)) {
+                showToast("Masukkan angka hasil pengukuran yang valid!", true);
+                return;
+            }
+
+            document.getElementById('caliper-input').disabled = true;
+            document.getElementById('caliper-submit-btn').disabled = true;
+
+            const target = gameState.currentCaliperTarget;
+            const su = Math.floor(target * 10) / 10;
+            const sn = Math.round((target - su) * 100);
+
+            const fbEl = document.getElementById('caliper-feedback');
+            const fbTitle = document.getElementById('caliper-feedback-title');
+            const fbDesc = document.getElementById('caliper-feedback-desc');
+
+            fbEl.classList.remove('hidden', 'bg-emerald-950/80', 'border-emerald-500', 'bg-rose-950/80', 'border-rose-500');
+
+            if (Math.abs(userVal - target) < 0.005) {
+                playSound('correct');
+                fbEl.classList.add('bg-emerald-950/80', 'border-emerald-500');
+                fbTitle.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> Presisi Akurat! (+150 Poin)`;
+                fbTitle.className = "font-bold text-base text-emerald-300";
+                gameState.score += 150;
+                gameState.caliperCorrectCount++;
+            } else {
+                playSound('wrong');
+                fbEl.classList.add('bg-rose-950/80', 'border-rose-500');
+                fbTitle.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-400 mr-1"></i> Pembacaan Kurang Tepat!`;
+                fbTitle.className = "font-bold text-base text-rose-300";
+            }
+
+            fbDesc.innerHTML = `Skala Utama = <strong>${su.toFixed(1)} cm</strong>, Garis Nonius berimpit di angka <strong>${sn}</strong> (${(sn * 0.01).toFixed(2)} cm).<br>Hasil tepat = <strong>${target.toFixed(2)} cm</strong>.`;
+            updateHUD();
+        }
+
+        function nextCaliperRound() {
+            if (gameState.caliperRound < 3) {
+                gameState.caliperRound++;
+                generateCaliperChallenge();
+            } else {
+                gameState.caliperCompleted = true;
+                document.getElementById('badge-sim-status').textContent = "Selesai ✓";
+                document.getElementById('badge-sim-status').className = "text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-700";
+                playSound('win');
+                showToast("Kalibrasi Jangka Sorong Selesai!");
+                navigateTo('hub');
+            }
+        }
+
+        // ==================== 7. LAPORAN & SERTIFIKAT ====================
+        function renderReport() {
+            document.getElementById('cert-avatar').textContent = gameState.avatar;
+            document.getElementById('cert-name').textContent = gameState.playerName;
+            document.getElementById('cert-score').textContent = gameState.score;
+            document.getElementById('cert-quiz').textContent = `${gameState.quizCorrectCount}/6`;
+            document.getElementById('cert-caliper').textContent = `${gameState.caliperCorrectCount}/3`;
+
+            const badgesEl = document.getElementById('badges-container');
+            badgesEl.innerHTML = '';
+
+            const badges = [];
+            badges.push({ icon: "🚀", name: "Kadet Penjelajah", color: "bg-sky-900/70 border-sky-500 text-sky-200" });
+            if (gameState.quizCorrectCount >= 4) {
+                badges.push({ icon: "🧠", name: "Master Analisis Dimensi", color: "bg-indigo-900/70 border-indigo-500 text-indigo-200" });
+            }
+            if (gameState.caliperCorrectCount >= 2) {
+                badges.push({ icon: "🔬", name: "Ahli Pengukuran Presisi", color: "bg-emerald-900/70 border-emerald-500 text-emerald-200" });
+            }
+            if (gameState.score >= 800) {
+                badges.push({ icon: "👑", name: "Legenda Fisika Kelas X", color: "bg-amber-900/70 border-amber-500 text-amber-200" });
+            }
+
+            badges.forEach(b => {
+                const span = document.createElement('span');
+                span.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold ${b.color}`;
+                span.innerHTML = `<span>${b.icon}</span> <span>${b.name}</span>`;
+                badgesEl.appendChild(span);
+            });
+        }
+
+        function copyResultSummary() {
+            const summaryText = `🚀 LAPORAN FISIKAQUEST (Besaran & Satuan)\nNama Siswa: ${gameState.playerName}\nTotal Skor: ${gameState.score} Poin\nMisi Dimensi: ${gameState.quizCorrectCount}/6 Benar\nSimulasi Jangka Sorong: ${gameState.caliperCorrectCount}/3 Akurat`;
+            
+            const tempInput = document.createElement("textarea");
+            tempInput.value = summaryText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            
+            playSound('correct');
+            showToast("Rekap hasil belajar berhasil disalin!");
+        }
+
+        function resetGame() {
+            gameState.score = 0;
+            gameState.lives = 3;
+            gameState.quizCompleted = false;
+            gameState.quizCorrectCount = 0;
+            gameState.caliperCompleted = false;
+            gameState.caliperCorrectCount = 0;
+
+            document.getElementById('badge-quiz-status').textContent = "Misi 1";
+            document.getElementById('badge-quiz-status').className = "text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-950 text-indigo-300 border border-indigo-800";
+            document.getElementById('badge-sim-status').textContent = "Misi 2 • Mini-Game";
+            document.getElementById('badge-sim-status').className = "text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-800";
+
+            navigateTo('lobby');
+        }
+    </script>
+</body>
+</html>
+```
